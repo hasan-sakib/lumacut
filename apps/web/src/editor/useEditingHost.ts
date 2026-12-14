@@ -47,6 +47,8 @@ export interface EditingUi {
   cancelImport?: (uploadKey: string) => Promise<void>;
   /** Opens a `.cube`-only picker; the LUTs upload to the library. */
   importLuts?: () => void;
+  /** Shows why an action run from a button, menu or shortcut failed (instead of failing silently). */
+  notify?: (message: string) => void;
   openPalette: () => void;
   showShortcuts: () => void;
   openExport?: () => void;
@@ -392,9 +394,15 @@ export function useEditingHost(ui: EditingUi): EditingHost {
     }
   }, []);
 
+  const notifyRef = useRef(ui.notify);
+  useEffect(() => {
+    notifyRef.current = ui.notify;
+  });
   const runFromUi = useCallback(
     (action: AnyAction<EditingContext>, args?: unknown) => {
-      void run(action.id, args);
+      void run(action.id, args).then((message) => {
+        if (message !== null) notifyRef.current?.(message);
+      });
     },
     [run],
   );

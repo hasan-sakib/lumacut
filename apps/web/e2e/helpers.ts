@@ -7,13 +7,18 @@ export function sample(name: string): string {
   return `${SAMPLES}${name}`;
 }
 
-/** Registers a fresh account through the UI and lands on the empty library. */
+/** Registers a fresh account through the UI and opens the (empty) Media section of the start screen. */
 export async function registerNewUser(page: Page): Promise<string> {
   const email = `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
   await page.goto("/register");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("e2e-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
+  // Sign-up lands on the start screen's Home; the asset library is its Media section.
+  await page
+    .getByRole("navigation", { name: "Sections" })
+    .getByRole("button", { name: "Media" })
+    .click();
   await expect(page.getByText("Your library is empty.")).toBeVisible();
   return email;
 }

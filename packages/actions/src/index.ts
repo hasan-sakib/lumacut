@@ -1,6 +1,7 @@
 export {
   ActionError,
   ActionRegistry,
+  invokeAction,
   type Action,
   type ActionResult,
   type AnyAction,

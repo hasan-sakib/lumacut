@@ -47,6 +47,25 @@ export class ActionError extends Error {
   override name = "ActionError";
 }
 
+/**
+ * Runs one action the way every surface must: refuse it when `when` is false, validate the args
+ * with its schema, then run it. No args for an object schema count as `{}`, so an action whose
+ * arguments are all optional works from a button, a shortcut or an AI step that omits them.
+ */
+export function invokeAction<Ctx, Args>(
+  action: Action<Ctx, Args>,
+  ctx: Ctx,
+  args?: unknown,
+): ActionResult {
+  if (!action.when(ctx)) {
+    throw new ActionError(`"${action.title}" isn't available right now`);
+  }
+  const schema = action.argsSchema;
+  if (schema === undefined) return action.run(ctx, undefined as Args);
+  const given = args === undefined && schema instanceof z.ZodObject ? {} : args;
+  return action.run(ctx, schema.parse(given));
+}
+
 export class ActionRegistry<Ctx> {
   readonly #actions = new Map<string, AnyAction<Ctx>>();
   readonly #shortcuts = new Map<string, string>();
@@ -145,11 +164,6 @@ export class ActionRegistry<Ctx> {
 
   /** Validates args against argsSchema and runs the action; refuses if unavailable. */
   execute(id: string, ctx: Ctx, args?: unknown): ActionResult {
-    const action = this.get(id);
-    if (!action.when(ctx)) {
-      throw new ActionError(`"${action.title}" isn't available right now`);
-    }
-    const parsed: unknown = action.argsSchema ? action.argsSchema.parse(args) : undefined;
-    return action.run(ctx, parsed);
+    return invokeAction(this.get(id), ctx, args);
   }
 }

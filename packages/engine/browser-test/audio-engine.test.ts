@@ -203,7 +203,7 @@ describe("mixing", () => {
 });
 
 describe("what the audio engine reports instead of ignoring", () => {
-  it("explains clips it can't play", async () => {
+  it("plays speed, reverse, fades and effects (M7) and explains the clips it can't play", async () => {
     const silent: Asset = { ...videoAsset(FILE), id: "mute-video" };
     delete (silent as { audio?: unknown }).audio;
     const { left, engine } = await render(
@@ -233,17 +233,13 @@ describe("what the audio engine reports instead of ignoring", () => {
     const codes = engine.diagnostics.map((d) => `${d.clipId ?? "-"}:${d.code}`).sort();
     expect(codes).toEqual(
       [
-        "fast:audio_speed_unsupported",
-        "backwards:audio_reverse_unsupported",
         "frozen:audio_freeze_silent",
         "silent-asset:no_audio_stream",
         "ghost:missing_asset",
         "text:not_audio",
-        "faded:ignored_audio_fades",
-        "faded:ignored_audio_effects",
       ].sort(),
     );
-    expect(peak(left)).toBeGreaterThan(0.1); // the faded clip still plays (fades are ignored, not fatal)
+    expect(peak(left)).toBeGreaterThan(0.1); // the playable clips are heard
   });
 });
 

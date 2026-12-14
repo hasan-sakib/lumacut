@@ -88,6 +88,43 @@ describe("ActionRegistry", () => {
     expect(() => registry.execute("library.search", { selected: [] }, { query: 5 })).toThrow();
   });
 
+  it("runs an action whose arguments are all optional when given no args (buttons, shortcuts)", async () => {
+    const registry = new ActionRegistry<Ctx>();
+    const run = vi.fn((_ctx: Ctx, args: { seconds?: number }) => {
+      expect(args).toEqual({});
+      return undefined;
+    });
+    registry.register<{ seconds?: number }>({
+      ...action({ id: "layer.addSolid", when: () => true }),
+      argsSchema: z.object({ seconds: z.number().optional() }),
+      run,
+    });
+    await registry.execute("layer.addSolid", { selected: [] });
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it("still refuses missing required args with the schema's message", () => {
+    const registry = new ActionRegistry<Ctx>();
+    registry.register<{ query: string }>({
+      ...action({ id: "library.search", when: () => true }),
+      argsSchema: z.strictObject({ query: z.string() }),
+      run: () => undefined,
+    });
+    expect(() => registry.execute("library.search", { selected: [] })).toThrow(/query/);
+  });
+
+  it("passes no args to a non-object schema as given", async () => {
+    const registry = new ActionRegistry<Ctx>();
+    const run = vi.fn(() => undefined);
+    registry.register<string | undefined>({
+      ...action({ id: "library.note", when: () => true }),
+      argsSchema: z.string().optional(),
+      run,
+    });
+    await registry.execute("library.note", { selected: [] });
+    expect(run).toHaveBeenCalledWith({ selected: [] }, undefined);
+  });
+
   it("refuses to run unavailable actions with a readable message", () => {
     const registry = new ActionRegistry<Ctx>();
     registry.register(action());

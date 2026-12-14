@@ -300,6 +300,7 @@ libraryActions.register({
   description: "Remove one of your own templates (projects made from it are not affected).",
   keywords: ["template", "delete", "remove"],
   category: "Project",
+  icon: "trash",
   argsSchema: z.object({ template: z.string() }),
   when: (ctx) => ctx.services.deleteTemplate !== undefined,
   run: (ctx, args) => {

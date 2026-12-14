@@ -259,6 +259,9 @@ export function ProjectPage() {
       importLuts: () => {
         lutInput.current?.click();
       },
+      notify: (message: string) => {
+        setNotice(message);
+      },
       applyWorkspace: (layout: { sideTab: string; bottom: "timeline" | "graph" | "mixer" }) => {
         setTab(layout.sideTab as PanelTab);
         useEditorStore.getState().setBottomPanel(layout.bottom);

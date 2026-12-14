@@ -15,6 +15,7 @@
 | M7 | Audio: mixer, effects, keyframed volume, pitch-preserving speed, loudness | **built 2026-11-13, not verified**: no tests, e2e or `make check` were run at the owner's request; only `tsc`, `eslint`, `prettier`, `ruff` and `make gen-schema` / `gen-openapi` | 2026-11-13 |
 | M8 | Export: video (browser + server), image, GIF, audio + parity test | **built 2026-11-13, not verified**: no tests, e2e, parity run or `make check`; only `tsc`, `eslint`, `prettier`, `ruff`, `mypy`, `make gen-openapi`; the new worker image was never built | 2026-11-13 |
 | M9 | Simple mode + 20 templates + effect/preset browser + workspaces + onboarding + tooltips + inspector search | **built 2026-11-15, not verified**: no tests, e2e or `make check`; only `tsc`, `eslint`, `prettier`, `ruff`, `mypy`, `make gen-openapi` | 2026-11-15 |
+| S1 | Phase 0 / S1 (docs/roadmap/MASTER_ROADMAP.md): action no-args bug, no-args audit harness, stale unit tests, CI | **done 2026-12-14**: `make check` green locally (926 + 240 JS tests, 205 Python); CI workflow added, not yet run on GitHub (needs a push) | 2026-12-14 |
 | M10 | AI analysis pipeline | not started | — |
 | M11 | AI tools (SPEC §10.2) with preview/apply UI | not started | — |
 | M12 | Auto-edit agent + Ask | not started | — |
@@ -207,6 +208,38 @@ Owner picked these two of the suggested LUT improvements (skipped: tetrahedral i
 - **Checked in the app:** Import card opens a `.cube`-only picker; the uploaded file appears as a picture card; clicking it adds a "Look: Purple haze" layer carrying that asset in a photo and in a video project; 20 grouped built-in cards in both editors; no page errors. The full Docker stack was started for this (it had been stopped).
 - **To test later:** hover preview of a library-only LUT; a malformed `.cube` (server error message, card fallback icon); removing an imported LUT asset that a layer still uses; AI calls to `color.applyLut` with a LUT name.
 - **Stale tests:** `actions/colour.test.ts` (fixed `look` enum, 8 looks), `lib/project-assets.test.ts` (`resolveAssetQuery` signature), anything counting 8 built-in looks or the browser's "Looks" category.
+
+### Phase 0 / S1: action bug, no-args audit, stale tests, CI (2026-12-14)
+
+First step of the roadmap in `docs/roadmap/MASTER_ROADMAP.md` (proposed 2026-12-14, see `docs/`). Tests were run again from here on, as the roadmap proposes. **`make check`: all green** (lint, format, typecheck incl. mypy, 926 + 240 Vitest tests, 205 pytest, schema and OpenAPI drift).
+
+- **Baseline before S1:** lint, format and typecheck were clean; 18 of 1,140 Vitest tests failed (17 stale, 1 load-sensitive); the OpenAPI drift check failed.
+- **The optional-args bug (fixed, tests first):**
+  - `invokeAction(action, ctx, args)` in `packages/actions` checks `when`, then validates args, treating no args for an object schema as `{}`, then runs. `ActionRegistry.execute` uses it.
+  - `ActionButton` no longer calls `action.run` directly: it uses `invokeAction`, reporting failures through a new `onError` prop.
+  - In the editor, `runFromUi` now shows a failed action's message through a new `EditingUi.notify`, wired to `ProjectPage`'s notice.
+  - `LibraryPage` catches an action's synchronous throw and shows it; its buttons pass `onError`.
+- **No-args harness:** `apps/web/src/actions/no-args.test.ts` runs every editing action whose `when` holds and whose args accept `{}`, with no args, in 5 contexts (video with media / text / sound / nothing selected, photo layer), plus every library action. Any error other than a readable refusal (`ActionError`, or `OpError` from the edit validator) fails the test. It found no further silent failures. `clip.duplicate` refusing with an overlap reason is intended (M3 test).
+- **Real defects fixed:**
+  - `apps/web/src/api/generated/openapi.json` had been committed **empty** in the M9 templates commit. Regenerated with `make gen-openapi`; `schema.d.ts` is now the raw generator output (it had been Prettier-formatted, but `generated/` is Prettier-ignored and drift compares raw).
+  - `template.delete` had no icon.
+- **Stale tests updated:**
+  - engine diagnostics: every clip type is drawn now; masks, mattes, effects, motion blur and keyframes are applied; oversized images are shrunk (M6);
+  - audio engine diagnostics (speed, reverse, fades, effects play since M7);
+  - ops `audio.volume` without an audio block (M7);
+  - inspector sections (`motion`, M5);
+  - `colour.test.ts` (looks are filter layers; your own LUTs by id or name);
+  - `library.test.ts` (start-screen actions);
+  - `App.test.tsx` (`/` is the landing page; login health under System status).
+- **New tests:** `packages/actions/test/invoke.test.ts`, registry no-args cases, `ActionButton` no-args and error cases, `editor/filter-layers.test.ts`, `browser/items.test.ts`.
+- **Test setup:** `apps/web/src/test/setup.ts` provides jsdom stand-ins for `matchMedia`, `IntersectionObserver` and `ResizeObserver`.
+- **Makefile:** `make test` runs the `engine-browser` project on its own after the others. Its live-playback test failed only under CPU contention and passes alone.
+- **CI:** `.github/workflows/ci.yml` (Node from `.nvmrc`, pnpm through corepack, uv, `make install`, Playwright Chromium, `make check`) on push to main and on pull requests. **Not yet run:** it needs a push.
+- **e2e specs updated but not run** (the stack is stopped; e2e runs are S2): `smoke.spec.ts` (landing at `/`, health under System status), `helpers.ts` (sign-up lands on Home, then Media), `library.spec.ts` ("Search media").
+- **Known gaps carried to S2:**
+  - the other e2e specs (`acceptance-m3`, `projects`, `timeline`, `player`, `resume`) were written before M9's start screen and editor tabs and are probably stale;
+  - GPU shader compile and golden tests for M4–M9;
+  - export parity; perf and soak.
 
 Next: **M10** (AI analysis pipeline). Plan it and wait for approval; the owner wants M10 and later built whole, not split.
 

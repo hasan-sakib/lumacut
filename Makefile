@@ -52,7 +52,10 @@ typecheck:
 	uv run mypy
 
 test:
-	pnpm exec vitest run --coverage
+	pnpm exec vitest run --coverage --project '!engine-browser'
+	# The real-browser engine suite has wall-clock playback tests: run it on its own, not in
+	# parallel with every other project, so CPU contention can't starve it.
+	pnpm exec vitest run --project engine-browser
 	uv run pytest $(PY_TEST_UNIT)
 
 ## Docker stack ------------------------------------------------------------------

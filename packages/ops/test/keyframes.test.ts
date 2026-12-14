@@ -219,9 +219,20 @@ describe("property paths", () => {
     }
   });
 
-  it("audio properties need an audio block", () => {
+  it("audio properties work without an audio block, starting from the defaults (M7)", () => {
     const { audio: _audio, ...bare } = clip();
-    expect(resolveProperty(bare, "audio.volume")).toBeUndefined();
+    const volume = resolveProperty(bare, "audio.volume");
+    const pan = resolveProperty(bare, "audio.pan");
+    expect(volume?.get(bare)).toBe(1);
+    expect(pan?.get(bare)).toBe(0);
+    expect(volume?.set(bare, 0.5).audio).toEqual({
+      volume: 0.5,
+      pan: 0,
+      fadeInUs: 0,
+      fadeOutUs: 0,
+      effects: [],
+    });
+    expect(resolveProperty(bare, "audio.fadeInUs")).toBeUndefined();
   });
 
   it("reads and writes pairs and wheels", () => {

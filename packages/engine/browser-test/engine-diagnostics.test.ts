@@ -53,23 +53,23 @@ async function render(clips: Clip[], images: TestImage[] = [red], extraAssets: A
 
 const pixel = (result: ReadbackRenderResult) => pixelAt(result.pixels, 32, 16, 16);
 
-describe("clips the engine can't draw yet", () => {
+describe("every clip type is drawn (M4–M6)", () => {
   it.each<ClipType>(["text", "shape", "solid", "adjustment", "caption", "paint"])(
-    "reports %s clips instead of dropping them silently, and still draws the rest",
+    "draws %s clips instead of reporting them as unsupported",
     async (type) => {
-      const { result, codes } = await render([media("base", "red"), createClip({ id: "x", type })]);
-      expect(codes).toEqual(["x:unsupported_clip_type"]);
-      expect(result.diagnostics[0]).toMatchObject({ level: "warning", clipId: "x" });
-      expect(pixel(result)[0]).toBeGreaterThan(250);
+      const { codes } = await render([media("base", "red"), createClip({ id: "x", type })]);
+      expect(codes.some((c) => c.endsWith(":unsupported_clip_type"))).toBe(false);
+      // A text clip created without its text data says so; the other kinds draw their defaults.
+      expect(codes).toEqual(type === "text" ? ["x:missing_text"] : []);
     },
   );
 });
 
-describe("clip features the engine doesn't apply yet", () => {
-  it("names each ignored feature", async () => {
+describe("clip features the engine applies", () => {
+  it("applies them all, reporting only what is really wrong with this clip", async () => {
     const busy = media("busy", "red", {
       keyframes: {
-        // Not an animatable property (masks are M5): this one is reported.
+        // Mask feather is animatable since M5.
         "masks.m1.feather": [{ tUs: 0, value: 1, interpolation: "linear" }],
       },
       masks: [
@@ -97,16 +97,9 @@ describe("clip features the engine doesn't apply yet", () => {
       },
     });
     const { codes } = await render([busy]);
-    expect(codes).toEqual(
-      [
-        "busy:ignored_keyframes",
-        "busy:ignored_masks",
-        "busy:ignored_track_matte",
-        "busy:ignored_effects",
-        "busy:ignored_motion_blur",
-        "busy:ignored_transition",
-      ].sort(),
-    );
+    // Keyframes, masks, effects, motion blur are applied (M4–M5). The matte names a clip that
+    // doesn't exist and the transition has no clip before it: both are reported, nothing else.
+    expect(codes).toEqual(["busy:matte_missing", "busy:transition_without_neighbour"]);
   });
 
   it("stays quiet for a plain clip and for disabled effects", async () => {
@@ -187,16 +180,17 @@ describe("media problems", () => {
     }
   });
 
-  it("refuses an image larger than the GPU's texture limit, saying why", async () => {
+  it("accepts an image larger than the GPU's texture limit, shrinking it to fit (M6)", async () => {
     const probe = await createTestEngine(
       projectOf([], [createComposition({ id: "main", width: 8, height: 8 })]),
     );
     const limit = probe.engine.caps.maxTextureSize;
     await probe.dispose();
     const huge: TestImage = { id: "huge", width: limit + 1, height: 1, pixel: () => RED };
-    const { result } = await render([media("big", "huge")], [huge]);
-    const diagnostic = result.diagnostics.find((d) => d.code === "media_error");
-    expect(diagnostic?.message).toContain(`${String(limit)} px texture limit`);
+    // The test image is a 1 px tall strip, so once fitted to the frame it is far thinner than a
+    // pixel: what matters is that it is accepted (no media error), not refused as before M6.
+    const { codes } = await render([media("big", "huge")], [huge]);
+    expect(codes).toEqual([]);
   });
 });
 

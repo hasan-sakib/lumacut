@@ -259,7 +259,15 @@ export function LibraryPage() {
   const deletingProject = projectList.projects?.find((p) => p.id === deletingProjectId) ?? null;
   const ViewComponent = view === "grid" ? AssetGrid : AssetTable;
   const run = (actionId: string, args?: unknown) => {
-    void libraryActions.execute(actionId, ctx, args);
+    // `execute` throws synchronously when the action can't run; async ones reject later.
+    const report = (error: unknown) => {
+      setNotice(error instanceof Error ? error.message : "That didn't work.");
+    };
+    try {
+      void Promise.resolve(libraryActions.execute(actionId, ctx, args)).catch(report);
+    } catch (error) {
+      report(error);
+    }
   };
   const meta = SECTION[section];
   const gallery = (limit?: number) => (
@@ -313,12 +321,14 @@ export function LibraryPage() {
               <ActionButton
                 action={libraryActions.get("library.toggleView")}
                 ctx={ctx}
+                onError={setNotice}
                 variant="icon"
                 className="h-9 text-neutral-300 hover:bg-neutral-800"
               />
               <ActionButton
                 action={libraryActions.get("project.newPhotoFromImage")}
                 ctx={ctx}
+                onError={setNotice}
                 className="h-9 border border-neutral-800 text-neutral-200 hover:bg-neutral-800"
               />
             </>
@@ -327,6 +337,7 @@ export function LibraryPage() {
             <ActionButton
               action={libraryActions.get("library.upload")}
               ctx={ctx}
+              onError={setNotice}
               className="h-9 border border-neutral-700 bg-neutral-900 text-neutral-100 hover:bg-neutral-800"
             />
           )}
@@ -403,6 +414,7 @@ export function LibraryPage() {
                       <ActionButton
                         action={libraryActions.get("library.upload")}
                         ctx={ctx}
+                        onError={setNotice}
                         className="mt-2 h-9 bg-sky-600 px-4 text-white hover:bg-sky-500"
                       />
                     </>

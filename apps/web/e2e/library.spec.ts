@@ -48,10 +48,10 @@ test("upload a video and an image; both show thumbnails, waveform and duration",
 
   // Search (server-side) via the "/" shortcut.
   await page.locator("body").press("/");
-  await expect(page.getByRole("searchbox", { name: "Search library" })).toBeFocused();
+  await expect(page.getByRole("searchbox", { name: "Search media" })).toBeFocused();
   await page.keyboard.type("fn_1080");
   await expect(page.getByTestId("asset-card")).toHaveCount(1);
-  await page.getByRole("searchbox", { name: "Search library" }).fill("");
+  await page.getByRole("searchbox", { name: "Search media" }).fill("");
   await expect(page.getByTestId("asset-card")).toHaveCount(2);
 
   // List view.

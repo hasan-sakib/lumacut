@@ -47,14 +47,30 @@ const ids = (c: LibraryContext) =>
 describe("library actions", () => {
   it("are all registered with tooltip metadata and unique shortcuts", () => {
     const all = libraryActions.list();
+    // The start screen (sections, projects, templates, theme) joined the library actions.
     expect(all.map((a) => a.id).sort()).toEqual([
       "asset.delete",
       "asset.retry",
       "auth.logout",
+      "home.showHome",
+      "home.showMedia",
+      "home.showProjects",
+      "home.showTemplates",
       "library.search",
       "library.toggleView",
       "library.upload",
+      "project.delete",
       "project.new",
+      "project.newPhoto",
+      "project.newPhotoFromImage",
+      "project.newVideo",
+      "project.open",
+      "template.delete",
+      "template.use",
+      "theme.dark",
+      "theme.light",
+      "theme.system",
+      "theme.toggle",
       "upload.cancel",
       "upload.resume",
     ]);
@@ -64,12 +80,14 @@ describe("library actions", () => {
   });
 
   it("offer per-asset actions only where they make sense", () => {
+    // With only the core services: section, theme and template actions need their services.
     expect(ids(ctx())).toEqual([
       "auth.logout",
       "library.search",
       "library.toggleView",
       "library.upload",
       "project.new",
+      "project.newPhoto",
     ]);
     expect(ids(ctx({ asset: asset("failed") }))).toContain("asset.retry");
     expect(ids(ctx({ asset: asset("ready") }))).not.toContain("asset.retry");

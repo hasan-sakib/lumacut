@@ -1,5 +1,5 @@
 import type { AnyAction } from "@lumacut/actions";
-import { formatShortcut } from "@lumacut/actions";
+import { formatShortcut, invokeAction } from "@lumacut/actions";
 import { Tooltip } from "radix-ui";
 import { isMacPlatform } from "../lib/format.ts";
 import { Icon } from "./Icon.tsx";
@@ -11,10 +11,13 @@ interface ActionButtonProps<Ctx> {
   variant?: "icon" | "label";
   className?: string;
   /**
-   * How to run the action. Defaults to calling `action.run` directly, which is right for app-level
-   * actions; actions that return project ops must be run through the host (`runAction`) instead.
+   * How to run the action. Defaults to `invokeAction` (availability and args checked, result
+   * ignored), which is right for app-level actions; actions that return project ops must be run
+   * through the host (`runAction`) instead.
    */
   onRun?: (action: AnyAction<Ctx>, args?: unknown) => void;
+  /** Told why the action failed (default: logged); only used without `onRun`. */
+  onError?: (message: string) => void;
   /** Arguments to run the action with (e.g. which track a header button acts on). */
   args?: unknown;
   /** Toggle state to show and announce (tool selected, snapping on, track muted…). */
@@ -28,6 +31,7 @@ export function ActionButton<Ctx>({
   variant = "label",
   className = "",
   onRun,
+  onError,
   args,
   pressed,
 }: ActionButtonProps<Ctx>) {
@@ -49,8 +53,20 @@ export function ActionButton<Ctx>({
           data-action={action.id}
           onClick={(event) => {
             event.stopPropagation();
-            if (onRun === undefined) void action.run(ctx, args);
-            else onRun(action, args);
+            if (onRun !== undefined) {
+              onRun(action, args);
+              return;
+            }
+            const report = (error: unknown) => {
+              const message = error instanceof Error ? error.message : "That didn't work.";
+              if (onError === undefined) console.error(`${action.id}: ${message}`);
+              else onError(message);
+            };
+            try {
+              void Promise.resolve(invokeAction(action, ctx, args)).catch(report);
+            } catch (error) {
+              report(error);
+            }
           }}
           className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium transition
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400
