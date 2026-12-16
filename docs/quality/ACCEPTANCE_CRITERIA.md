@@ -5,9 +5,9 @@ Status: proposal, 2026-12-14. M0–M13 criteria come from `SPEC.md §13` (unchan
 | Milestone | Criteria |
 |---|---|
 | M0–M3 | Per SPEC §13; **verified** (PROGRESS). |
-| M4 | "Golden tests for every effect/transition; keyframe eval unit tests incl. bezier easing." Plus: all 54 shaders compile on GPU and SwiftShader; e2e: animate with ◆ and a graph ease, reload identical. |
+| M4 | "Golden tests for every effect/transition; keyframe eval unit tests incl. bezier easing." Plus: all 54 shaders compile on GPU and SwiftShader; e2e: animate with ◆ and a graph ease, reload identical. **S2a (2026-12-17): goldens, compile on both backends, sanity rules: done; e2e: S2b.** |
 | M5 | "e2e: build an animated lower-third from scratch; preset applies editable keyframes." |
-| M6 | "Edit a 6000 px photo with 5 layers smoothly and export PNG/JPG correctly." Plus: a render with no `view` is bit-identical to pre-M6 goldens. |
+| M6 | "Edit a 6000 px photo with 5 layers smoothly and export PNG/JPG correctly." Plus: a render with no `view` is bit-identical to pre-M6 goldens. **S2a: view/scale/tile equivalence tested (one known gap: window edges of adjustment effects); the 6000 px e2e is S2b.** |
 | M7 | "Mix of voice + music exports at target LUFS ±1." True peak ≤ −1 dBTP. |
 | M8 | "Files play in VLC/QuickTime; A/V sync; SSIM parity" (≥ 0.98, A/V offset ≤ 1 frame). |
 | M9 | "A new user makes a captioned 9:16 reel from a template in < 5 min" (scripted e2e plus one moderated run). |

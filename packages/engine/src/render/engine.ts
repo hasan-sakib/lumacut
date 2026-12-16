@@ -736,9 +736,20 @@ export class Engine {
       sourceKind: 1 as const,
       flipV: true,
     };
-    const result = this.#fx.process(source, props, IDENTITY, frame, (code, message) => {
-      context.diagnostics.add({ clipId: clip.id, level: "warning", code, message });
-    });
+    // The composite is already at output size, so nothing is resampled (IDENTITY); effect sizes
+    // still follow the view's scale, like every other layer's.
+    const viewScale = Math.hypot(context.view[0], context.view[1]);
+    const result = this.#fx.process(
+      source,
+      props,
+      IDENTITY,
+      frame,
+      (code, message) => {
+        context.diagnostics.add({ clipId: clip.id, level: "warning", code, message });
+      },
+      undefined,
+      viewScale,
+    );
     if ("error" in result) {
       if (result.error !== "empty") {
         context.diagnostics.add({

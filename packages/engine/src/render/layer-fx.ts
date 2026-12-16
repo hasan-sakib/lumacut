@@ -37,6 +37,8 @@ export interface LayerGeometry {
   y0: number;
   /** Target pixels per layer pixel. */
   s: number;
+  /** Scale of effect sizes (px params, padding): `s`, unless the caller gave another. */
+  fxScale: number;
   /** Margin in target pixels. */
   pad: number;
   width: number;
@@ -116,6 +118,7 @@ export class LayerFx {
     props: ResolvedLayerProps,
     matrix: Mat,
     report?: (code: string, message: string) => void,
+    effectScale?: number,
   ): LayerGeometry | { error: string } {
     const rect = croppedRect(source.width, source.height, props.crop);
     if (rect.width <= 0 || rect.height <= 0) return { error: "empty" };
@@ -124,7 +127,11 @@ export class LayerFx {
     const effects = this.#effects(props.clip, report);
     // Effects that spread (blur, glow, shadow) need room around the layer.
     const padLayer = effects.reduce((sum, e) => sum + (e.def.expand?.(e.params) ?? 0), 0);
-    const pad = Math.ceil(padLayer * s);
+    // Effect sizes (px params, padding) follow `effectScale` when given: an adjustment layer's
+    // source is the composite, already at output size (s = 1), but a scaled view still shrinks
+    // its blur radius and the like.
+    const fxScale = effectScale ?? s;
+    const pad = Math.ceil(padLayer * fxScale);
     // Whole layer pixels around the (possibly fractional) crop, so that at full size the target's
     // pixel grid is the layer's and processing doesn't resample anything.
     const x0 = Math.floor(rect.x);
@@ -138,7 +145,7 @@ export class LayerFx {
         error: `the layer is ${String(width)}×${String(height)}, larger than this GPU's ${String(this.#maxTexture)} px texture limit`,
       };
     }
-    return { rect, x0, y0, s, pad, width, height, effects };
+    return { rect, x0, y0, s, fxScale, pad, width, height, effects };
   }
 
   /** Adds `source` × `weight` onto `destination` (used to average motion-blur samples). */
@@ -185,10 +192,11 @@ export class LayerFx {
     frame: number,
     report?: (code: string, message: string) => void,
     mask?: WebGLTexture,
+    effectScale?: number,
   ): ProcessedLayer | { error: string } {
-    const layout = this.geometry(source, props, matrix, report);
+    const layout = this.geometry(source, props, matrix, report, effectScale);
     if ("error" in layout) return layout;
-    const { rect, x0, y0, s, pad, width, height, effects } = layout;
+    const { rect, x0, y0, s, fxScale, pad, width, height, effects } = layout;
 
     const sourcePass = this.runner.program("source", sourceSource);
     let current = this.#pool.acquire(width, height);
@@ -236,7 +244,13 @@ export class LayerFx {
     }
 
     for (const { def, params } of effects) {
-      current = this.#runEffect(def, params, current, { scale: s, frame, pad, width, height });
+      current = this.#runEffect(def, params, current, {
+        scale: fxScale,
+        frame,
+        pad,
+        width,
+        height,
+      });
     }
 
     // Target pixel t covers layer pixel origin + (t − pad) / s.

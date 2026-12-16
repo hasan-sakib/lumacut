@@ -9,7 +9,8 @@ PY_TEST_UNIT := -m "not integration and not samples"
 
 .PHONY: install gen-schema gen-openapi check lint format-check format typecheck test \
         schema-drift openapi-drift \
-        up down logs test-stack e2e samples test-samples fixtures perf-media smoke-render perf test-engine
+        up down logs test-stack e2e samples test-samples fixtures perf-media smoke-render perf test-engine \
+        test-engine-gpu golden-update golden-sheet
 
 ## Setup ----------------------------------------------------------------------
 install:
@@ -98,6 +99,18 @@ perf-media:
 # The engine's Node + real-browser (Chromium, WebGL2, WebCodecs, Web Audio) tests. Also part of `make check`.
 test-engine:
 	pnpm exec vitest run --project engine --project engine-browser
+
+# The engine's browser tests on this machine's real GPU (installed Google Chrome), incl. goldens.
+test-engine-gpu:
+	ENGINE_GPU=1 pnpm exec vitest run --project engine-browser
+
+# Rewrite the golden images (then review packages/engine/golden/_sheet.png before committing).
+golden-update:
+	GOLDEN_UPDATE=1 pnpm exec vitest run --project engine-browser browser-test/golden.test.ts
+
+# Draw packages/engine/golden/_sheet.png (every golden, labelled) without changing any golden.
+golden-sheet:
+	GOLDEN_SHEET=1 pnpm exec vitest run --project engine-browser browser-test/golden.test.ts
 
 # Headless render of real renditions on both WebGL backends + cross-backend comparison (M2).
 smoke-render:

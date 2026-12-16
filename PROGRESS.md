@@ -16,6 +16,8 @@
 | M8 | Export: video (browser + server), image, GIF, audio + parity test | **built 2026-11-13, not verified**: no tests, e2e, parity run or `make check`; only `tsc`, `eslint`, `prettier`, `ruff`, `mypy`, `make gen-openapi`; the new worker image was never built | 2026-11-13 |
 | M9 | Simple mode + 20 templates + effect/preset browser + workspaces + onboarding + tooltips + inspector search | **built 2026-11-15, not verified**: no tests, e2e or `make check`; only `tsc`, `eslint`, `prettier`, `ruff`, `mypy`, `make gen-openapi` | 2026-11-15 |
 | S1 | Phase 0 / S1 (docs/roadmap/MASTER_ROADMAP.md): action no-args bug, no-args audit harness, stale unit tests, CI | **done 2026-12-14**: `make check` green locally (926 + 240 JS tests, 205 Python); CI workflow added, not yet run on GitHub (needs a push) | 2026-12-14 |
+| S2a | Phase 0 / S2a: engine verification of M4–M9 (shaders, goldens, sanity rules, view/tiles, M4/M5 renderer checks, unit gaps) | **done 2026-12-17**: `make check` green (997 + 394 JS tests, 205 Python), `make test-engine-gpu` green on the Mac GPU | 2026-12-17 |
+| S2b | Phase 0 / S2b: end-to-end (Docker stack, pre-M9 specs, M4–M9 acceptance scripts) | not started: planned at the S2a check-in | — |
 | M10 | AI analysis pipeline | not started | — |
 | M11 | AI tools (SPEC §10.2) with preview/apply UI | not started | — |
 | M12 | Auto-edit agent + Ask | not started | — |
@@ -240,6 +242,48 @@ First step of the roadmap in `docs/roadmap/MASTER_ROADMAP.md` (proposed 2026-12-
   - the other e2e specs (`acceptance-m3`, `projects`, `timeline`, `player`, `resume`) were written before M9's start screen and editor tabs and are probably stale;
   - GPU shader compile and golden tests for M4–M9;
   - export parity; perf and soak.
+
+### Phase 0 / S2a: engine verification of M4–M9 (2026-12-17)
+
+`make check` green: lint, format, typecheck, 997 + 394 Vitest tests (1 expected failure, the known gap below), 205 pytest, drift checks. `make test-engine-gpu` (installed Chrome, Apple GPU / Metal) is green too.
+
+- **Every shader compiles and renders**, in headless Chromium (SwiftShader, as CI) and on the Mac GPU: 40 effects (default + one non-default set), 14 transitions (progress 0, ½, ~1), 20 built-in looks, 3 mask modes (sharp and feathered), 4 track-matte modes, and motion blur. No compile or render errors (`packages/engine/browser-test/golden.test.ts`).
+- **Golden images:** 154 PNGs (64×36 procedural test card) in `packages/engine/golden/`.
+  - Support code in `browser-test/golden-support.ts`: test card, PNG round trip through `vitest/browser` file commands, comparison.
+  - Tolerance: ±3 levels on 0.5% of pixels in CI; ±24 on 4% on a real GPU (`__ENGINE_GPU__`), measured below.
+  - Mismatches are written to `golden/_actual/` (git-ignored).
+  - New targets: `make golden-update` and `make golden-sheet`. The sheet goes to `golden/_sheet.png` (git-ignored).
+  - The first goldens were reviewed by eye on the sheet. Three surprising tiles were checked (Wave and Displacement black at extreme settings, whip pan mid-motion): all expected.
+- **Sanity rules** (`browser-test/effect-invariants.test.ts`, 50 tests):
+  - 30 effects are unchanged at their neutral setting.
+  - Invert inverts; threshold is pure black and white; blur softens a hard edge.
+  - Noir, Silver and Ink are grey.
+  - Every transition shows clip A at progress 0.
+  - No clean invariant, so goldens + review only: kaleidoscope, mirror, halftone, posterize, edgeDetect, noise, lightLeaks, chromaKey, lumaKey, pixelate's block grid.
+- **View, scale and tiles (M6)** (`browser-test/view-equivalence.test.ts`) for plain, clip blur, feathered mask, adjustment-layer blur and nested composition:
+  - a window equals the crop of the full render;
+  - a half-scale render equals the full render resized (fewer than 5% of pixels beyond 24 levels);
+  - tiles with margins stitch into the full render.
+- **M4/M5 renderer checks** (`browser-test/motion.test.ts`):
+  - a nested composition equals the same clips inline;
+  - motion blur on a still clip changes nothing;
+  - a look on a filter layer equals the look on the clip;
+  - keyframed blur radius and exposure drive the picture;
+  - shapes fill, stroke, trim (half the stroke) and dash.
+  - Text animators are not pixel-tested: rasterisation depends on the machine's fonts.
+- **Unit tests:**
+  - `packages/effects/test/definitions.test.ts`: 40 + 14 definitions, unique ids, valid defaults, the 7 clip-only effects, every effect has a pass;
+  - `packages/ops/test/transitions.test.ts`: `not_adjacent`, window fit per alignment, longer than the clip;
+  - `packages/engine/test/export-settings.test.ts`: output sizes, GIF cap, frame plan, bitrates, loudness, estimates; tiles cover the output exactly once;
+  - `apps/web/src/photo/view-crop.test.ts`: fit zoom, screen ↔ canvas, zoom about the pointer, pan, crop drag, aspect, `fitAspect`.
+- **Bugs found and fixed (failing test first):**
+  1. **Light flash transition popped** at its start and end. Its bell curve was about 2% of full brightness at progress 0 and 1 (36 levels on dark pixels). It is now rescaled to 0 at both ends (`packages/effects/src/transitions/lightFlash/*.glsl`). Goldens refreshed.
+  2. **Adjustment-layer effects ignored the view's scale.** A blur on an adjustment layer was about twice too strong in a zoomed-out photo view (max 81 levels on 88% of pixels). `LayerFx.process` / `geometry` take an `effectScale` (effect sizes) separate from the resampling scale; `#drawAdjustment` passes the view's scale.
+- **Known gaps (carried):**
+  - **Window edges of adjustment effects:** in a windowed render (the zoomed photo canvas), an adjustment layer's spreading effect (blur, glow) can't see the composite outside the window, so its outer pixels (about the blur radius) differ from the full render. Tiled export adds margins and is correct. The fix needs the engine to render a margin around the window and crop it. The test case is marked `it.fails` and will flag the fix.
+  - **Noise-based effects differ between GPUs:** film grain differs between SwiftShader and the Mac GPU (8% of pixels; float hash), and other hash-based effects likely do too. This is deterministic per backend but not across backends, so browser vs server export of grain may differ. Check in S3's parity work; an integer hash would fix it.
+  - **First playback on installed Chrome sometimes starts about 2 s late:** the live-playback timing test failed 1 in 2 runs there, probably the real audio device starting. The GPU run retries once (config comment). Investigate in S3 (perf).
+- **Next: S2b** (end-to-end), to be planned at this check-in.
 
 Next: **M10** (AI analysis pipeline). Plan it and wait for approval; the owner wants M10 and later built whole, not split.
 

@@ -21,3 +21,7 @@ apps/render-page/perf-results/
 
 # vitest browser cache
 .vitest/
+
+# Engine golden tests: renders that didn't match (for review), never committed
+packages/engine/golden/_actual/
+packages/engine/golden/_sheet.png
