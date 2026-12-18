@@ -101,6 +101,7 @@ export function ToolTabs() {
     <section id="features" className={SECTION}>
       <Heading
         eyebrow="Features"
+        status="now"
         title="Three tools, one project"
         text="Video, motion graphics and photos are all compositions drawn by the same engine, so what you learn in one works in the others."
       />

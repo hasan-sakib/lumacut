@@ -26,6 +26,7 @@ export function TemplateShowcase() {
     <section id="templates" className={SECTION}>
       <Heading
         eyebrow="Templates"
+        status="now"
         title={`${String(COUNTS.templates)} templates to start from`}
         text="Drop your photos, clips and words into a finished design. Every animation stays editable."
       />

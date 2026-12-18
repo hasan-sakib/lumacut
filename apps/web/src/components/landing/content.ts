@@ -17,6 +17,7 @@ export const SECTIONS = [
   { id: "templates", label: "Templates" },
   { id: "effects", label: "Effects" },
   { id: "how", label: "How it works" },
+  { id: "vision", label: "Vision" },
   { id: "faq", label: "FAQ" },
 ] as const;
 
@@ -125,20 +126,129 @@ export const FEATURES = [
   },
 ] as const;
 
-export const COMING = [
+/** Where a capability stands: honest labels on everything the page shows. */
+export type Status = "now" | "building" | "planned";
+export const STATUS_LABEL: Record<Status, string> = {
+  now: "Available now",
+  building: "In development",
+  planned: "Planned",
+};
+
+/** The five pillars of the product strategy (docs/product/PRODUCT_STRATEGY.md). None is built yet. */
+export const PILLARS = [
   {
-    title: "AI analysis",
-    text: "Transcripts, shot detection and beat tracking for your footage.",
+    id: "director",
+    icon: "command",
+    status: "building",
+    title: "Creative Director AI",
+    promise: "Tell it what you want, see the edit, approve it, undo it.",
+    points: [
+      "Understands your whole project: timeline, clips, text, effects and transcript",
+      "Answers questions and proposes edits as a step-by-step plan",
+      "Uses the same tools you do, so every change stays editable",
+    ],
   },
   {
-    title: "AI tools",
-    text: "Tools that propose edits you preview and approve, never changes behind your back.",
+    id: "dna",
+    icon: "lut",
+    status: "planned",
+    title: "Creative DNA",
+    promise: "Your look, captions and rhythm, applied everywhere in one click.",
+    points: [
+      "Save palettes, fonts, logo, look, caption style and cut pace as a profile",
+      "Apply a profile to any project, and keep one per client",
+      "The AI follows your active profile when it edits",
+    ],
   },
   {
-    title: "Auto-edit",
-    text: "Turn a long recording into a short styled reel, then refine it by hand.",
+    id: "platforms",
+    icon: "layers",
+    status: "planned",
+    title: "One project, every platform",
+    promise: "Edit once; get connected 16:9, 9:16, 1:1 and 4:5 versions.",
+    points: [
+      "Reframes to follow the speaker and keeps captions in safe areas",
+      "Fixes in the master flow to every version",
+      "Your manual tweaks in a version are never overwritten",
+    ],
   },
+  {
+    id: "check",
+    icon: "check",
+    status: "planned",
+    title: "Project check",
+    promise: "Catch the mistakes before your audience does.",
+    points: [
+      "Gaps, loudness, captions over faces, missing media, black frames",
+      "Every finding jumps to the spot and offers a fix",
+      "A quick check before export, never a blocker",
+    ],
+  },
+  {
+    id: "library",
+    icon: "search",
+    status: "planned",
+    title: "Smart library",
+    promise: "Find the moment, not the file.",
+    points: [
+      "Search what is said: “where I talk about pricing”",
+      "Search what is seen: “laptop on a desk”, “walking on a beach”",
+      "Results come with timestamps, ready to drop on the timeline",
+    ],
+  },
+] as const satisfies readonly {
+  id: string;
+  icon: string;
+  status: Status;
+  title: string;
+  promise: string;
+  points: readonly string[];
+}[];
+
+/** How the AI will work with you (docs/architecture/AI_ARCHITECTURE.md §1). */
+export const AI_FLOW = [
+  { icon: "command", title: "Ask", text: "Say what you want in plain words." },
+  { icon: "list", title: "Plan", text: "It answers with the steps it would take." },
+  { icon: "eye", title: "Preview", text: "See the result before anything changes." },
+  { icon: "check", title: "Approve", text: "Keep the steps you like, drop the rest." },
+  { icon: "undo", title: "Undo", text: "The whole change is one undo away." },
 ] as const;
+
+/** The roadmap, in order, without dates (docs/roadmap/MASTER_ROADMAP.md). */
+export const ROADMAP = [
+  {
+    when: "Now",
+    status: "now",
+    items: [
+      "Video, motion and photo editor",
+      "20 templates, 40 effects, 20 looks",
+      "Export to video, GIF, audio and images",
+    ],
+  },
+  {
+    when: "Next",
+    status: "building",
+    items: [
+      "AI media understanding: transcripts, shots, silences",
+      "Creative Director: ask, preview, approve",
+      "Auto-captions and silence removal",
+    ],
+  },
+  {
+    when: "Then",
+    status: "planned",
+    items: [
+      "Auto-edit: long recording to short reel",
+      "Creative DNA profiles",
+      "Free plan plus paid AI credits",
+    ],
+  },
+  {
+    when: "Later",
+    status: "planned",
+    items: ["One project, every platform", "Project check", "Smart library and review links"],
+  },
+] as const satisfies readonly { when: string; status: Status; items: readonly string[] }[];
 
 export const FAQ = [
   {
@@ -159,10 +269,18 @@ export const FAQ = [
   },
   {
     q: "What does it cost?",
-    a: "No plans or prices have been set yet.",
+    a: "Lumacut is free while it's in beta. Paid plans with AI credits will come later, and your projects always stay yours: you can open and export them on any plan.",
   },
   {
     q: "Does it have AI editing?",
-    a: "Not yet. AI analysis, AI tools and auto-edit are planned next; everything described above the “Coming next” section works without them.",
+    a: "Not yet. The Creative Director AI is in development; everything marked “Available now” on this page works today, without AI.",
+  },
+  {
+    q: "Will the AI change my project without asking?",
+    a: "No. Every AI change will be shown as a preview first, applied only when you approve it, and undone in one step. It edits with the same tools you use, so you can adjust anything afterwards.",
+  },
+  {
+    q: "What is Creative DNA?",
+    a: "A planned feature: a saved profile of your style (colours, fonts, logo, look, captions and editing pace) that you can apply to any project, and that the AI follows.",
   },
 ] as const;

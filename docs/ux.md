@@ -70,7 +70,20 @@ Exceptions stay on the clip itself: motion presets, and effects that work from t
 
 ## Landing page
 
-Signed-out visitors see the landing page at `/`: a sticky navbar (section links, theme switch, Log in, Get started), a hero with a drawing of the editor, "Three tools, one project" tabs, live template and effect showcases, three steps, a feature grid, a clearly labelled "Coming next" block for AI, an FAQ, and a doodle-style footer; the hero opens with the doodle LUMACUT. All copy lives in `components/landing/content.ts`; numbers are counted from the product, and nothing on the page is invented (no testimonials, customers or prices).
+Signed-out visitors see the landing page at `/`. It is **vision-led and honest** (2026-12-18): it presents Lumacut as "the AI creative studio that keeps you in control", and every capability carries a status badge ("Available now", "In development", "Planned"; `StatusBadge.tsx`).
+
+**Order:**
+- sticky navbar (with "Vision");
+- hero: the doodle LUMACUT, the new headline, "Free during the beta", Get started free / See what's coming, and the editor picture;
+- the sections that exist today, each badged "Available now": tools tabs, templates, effects, how it works, features;
+- **The vision** (`Vision.tsx`): the five pillars from `docs/product/PRODUCT_STRATEGY.md`, each with a status and a CSS concept illustration labelled "Concept";
+- **AI that asks first** (Ask → Plan → Preview → Approve → Undo);
+- **Roadmap** (Now / Next / Then / Later, no dates);
+- FAQ (cost: free in beta, paid AI credits later, no prices; whether the AI changes things without asking: no);
+- a closing "Start editing free today" band;
+- footer.
+
+All copy lives in `components/landing/content.ts` (`PILLARS`, `AI_FLOW`, `ROADMAP`, `FAQ`). When a pillar ships, change its `status` there. Nothing unbuilt is described as working, and no testimonials, customers or prices are invented.
 
 ### Scroll animation (Motion)
 

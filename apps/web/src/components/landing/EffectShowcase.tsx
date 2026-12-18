@@ -25,6 +25,7 @@ export function EffectShowcase() {
     <section id="effects" className={SECTION}>
       <Heading
         eyebrow="Effects"
+        status="now"
         title="See every effect before you use it"
         text="Each card is drawn by the engine on a sample scene. In the editor, hovering one previews it on your own clip."
       />

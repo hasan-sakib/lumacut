@@ -285,6 +285,21 @@ First step of the roadmap in `docs/roadmap/MASTER_ROADMAP.md` (proposed 2026-12-
   - **First playback on installed Chrome sometimes starts about 2 s late:** the live-playback timing test failed 1 in 2 runs there, probably the real audio device starting. The GPU run retries once (config comment). Investigate in S3 (perf).
 - **Next: S2b** (end-to-end), to be planned at this check-in.
 
+### Landing page: new positioning and the five pillars (2026-12-18, outside the milestone list)
+
+The owner asked for the landing page to reflect the planned product (docs/product). They chose: vision-led, every capability honestly labelled, no prices.
+
+- **Hero:** "The AI creative studio that keeps you in control"; "Free during the beta"; "See what's coming" goes to `#vision`.
+- **New sections:**
+  - **Vision** (`components/landing/Vision.tsx`): 5 pillar cards with status badges and CSS concept illustrations labelled "Concept".
+  - **AI flow** (`AiFlow`): Ask → Plan → Preview → Approve → Undo.
+  - **Roadmap** (`Roadmap`, replaces "Coming next"): Now / Next / Then / Later, no dates.
+  - **Closing band** (`StartBand`).
+- **Badges:** existing sections are badged "Available now" (the `Heading` `status` prop). There is a new `StatusBadge`.
+- **Content:** `content.ts` has new `PILLARS`, `AI_FLOW`, `ROADMAP`, `Status`/`STATUS_LABEL`; FAQ updated (cost, AI approval, Creative DNA); `COMING` removed. Updated `index.html` meta description.
+- **Checks:** static checks, web Vitest (407) and the build pass. Headless screenshots: desktop dark and light, phone; 0 prices on the page; no page errors. The Docker web image wasn't rebuilt: rebuild it with `docker compose … up -d --build web` to see the change at :8080.
+- **To keep honest:** when a pillar ships, flip its `status` in `content.ts` and move it in `ROADMAP`.
+
 Next: **M10** (AI analysis pipeline). Plan it and wait for approval; the owner wants M10 and later built whole, not split.
 
 Getting started in a new session:

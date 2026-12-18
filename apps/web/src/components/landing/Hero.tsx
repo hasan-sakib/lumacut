@@ -8,10 +8,10 @@ import { LumacutScene } from "./LumacutScene.tsx";
 import { EASE, RISE } from "./motion.tsx";
 
 const FACTS = [
+  "Free during the beta",
   "Runs in your browser",
   `${String(COUNTS.templates)} templates`,
   `${String(COUNTS.effects)} effects`,
-  `${String(COUNTS.transitions)} transitions`,
 ];
 
 /** The hero's words arrive one after another once the doodle letters start stamping. */
@@ -56,36 +56,36 @@ export function Hero() {
             className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/70 px-3 py-1 text-xs font-medium text-neutral-300"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-            Video · Motion graphics · Photo
+            AI creative studio · Video · Motion · Photo
           </m.p>
           <m.h1
             variants={RISE}
             className="mx-auto max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
           >
-            Edit video, motion and photos in{" "}
+            The AI creative studio that keeps{" "}
             <span className="bg-linear-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-              one studio
+              you in control
             </span>
           </m.h1>
           <m.p
             variants={RISE}
             className="mx-auto mt-5 max-w-2xl text-pretty text-base text-neutral-400 sm:text-lg"
           >
-            A timeline editor, a motion graphics tool and a photo editor that share one project and
-            one engine. Nothing to install.
+            Edit video, motion graphics and photos in one studio today. Next: AI that understands
+            your whole project, proposes edits, and waits for your approval.
           </m.p>
           <m.div variants={RISE} className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/register"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-sky-600 px-6 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-sky-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
             >
-              Get started <Icon name="arrowRight" />
+              Get started free <Icon name="arrowRight" />
             </Link>
             <a
-              href="#templates"
+              href="#vision"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-6 text-sm font-semibold text-neutral-100 transition hover:bg-neutral-800"
             >
-              <Icon name="template" /> See templates
+              <Icon name="star" /> See what's coming
             </a>
           </m.div>
           <m.ul

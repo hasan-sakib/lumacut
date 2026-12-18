@@ -2,7 +2,15 @@ import { EffectShowcase } from "../components/landing/EffectShowcase.tsx";
 import { Hero } from "../components/landing/Hero.tsx";
 import { MotionProvider } from "../components/landing/motion.tsx";
 import { Navbar } from "../components/landing/Navbar.tsx";
-import { ComingNext, Faq, FeatureGrid, Steps } from "../components/landing/Sections.tsx";
+import {
+  AiFlow,
+  Faq,
+  FeatureGrid,
+  Roadmap,
+  StartBand,
+  Steps,
+} from "../components/landing/Sections.tsx";
+import { Vision } from "../components/landing/Vision.tsx";
 import { SiteFooter } from "../components/landing/SiteFooter.tsx";
 import { TemplateShowcase } from "../components/landing/TemplateShowcase.tsx";
 import { ToolTabs } from "../components/landing/ToolTabs.tsx";
@@ -23,8 +31,11 @@ export function LandingPage() {
           <EffectShowcase />
           <Steps />
           <FeatureGrid />
-          <ComingNext />
+          <Vision />
+          <AiFlow />
+          <Roadmap />
           <Faq />
+          <StartBand />
         </main>
         <SiteFooter />
       </div>

@@ -1,8 +1,10 @@
+import { Link } from "react-router";
 import { m, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Accordion } from "radix-ui";
 import { useRef } from "react";
 import { Icon } from "../Icon.tsx";
-import { COMING, FAQ, FEATURES, STEPS } from "./content.ts";
+import { AI_FLOW, FAQ, FEATURES, ROADMAP, STEPS } from "./content.ts";
+import { StatusBadge } from "./StatusBadge.tsx";
 import { Heading, SECTION } from "./Heading.tsx";
 import { IN_VIEW, RISE, Reveal, STAGGER } from "./motion.tsx";
 
@@ -15,7 +17,11 @@ export function Steps() {
   const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
   return (
     <section id="how" className={SECTION}>
-      <Heading eyebrow="How it works" title="From files to a finished video in three steps" />
+      <Heading
+        eyebrow="How it works"
+        title="From files to a finished video in three steps"
+        status="now"
+      />
       <div aria-hidden="true" className="relative mx-[16.6%] mb-6 hidden h-1 md:block">
         <div className="absolute inset-0 rounded-full bg-neutral-800" />
         <m.div
@@ -58,6 +64,7 @@ export function FeatureGrid() {
     <section aria-label="More features" className={SECTION}>
       <Heading
         eyebrow="Everything else"
+        status="now"
         title="The tools a real edit needs"
         text="Built in, not bolted on."
       />
@@ -81,27 +88,105 @@ export function FeatureGrid() {
   );
 }
 
-/** What is planned but not here yet, said plainly. */
-export function ComingNext() {
+/** How the AI will work with you: it asks first, every time. */
+export function AiFlow() {
   return (
-    <section aria-label="Coming next" className={`${SECTION} !py-0`}>
-      <Reveal className="rounded-2xl border border-dashed border-neutral-700 p-6 lg:p-10">
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-bold tracking-tight">Coming next: AI editing</h2>
-          <span className="rounded-full bg-amber-900/70 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
-            Not available yet
-          </span>
+    <section aria-label="How the AI works with you" className={SECTION}>
+      <Heading
+        eyebrow="AI that asks first"
+        title="You stay the director"
+        text="When the AI features arrive, they will follow one rule: nothing changes until you approve it."
+        status="building"
+      />
+      <m.ol {...IN_VIEW} variants={STAGGER} className="grid gap-3 sm:grid-cols-5">
+        {AI_FLOW.map((step, i) => (
+          <m.li
+            key={step.title}
+            variants={RISE}
+            className="relative rounded-2xl border border-neutral-800 bg-neutral-900 p-5 text-center"
+          >
+            <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-sky-500/15 text-sky-400">
+              <Icon name={step.icon} className="h-5 w-5" />
+            </span>
+            <h3 className="mt-3 font-semibold">
+              <span className="text-neutral-500">{i + 1}.</span> {step.title}
+            </h3>
+            <p className="mt-1 text-sm text-neutral-400">{step.text}</p>
+          </m.li>
+        ))}
+      </m.ol>
+    </section>
+  );
+}
+
+/** Where Lumacut is going, in order, with no dates promised. */
+export function Roadmap() {
+  return (
+    <section aria-label="Roadmap" className={SECTION}>
+      <Heading
+        eyebrow="Roadmap"
+        title="What's here, and what's next"
+        text="In order of arrival. We'll update this as features ship."
+      />
+      <m.ol {...IN_VIEW} variants={STAGGER} className="grid gap-4 md:grid-cols-4">
+        {ROADMAP.map((stage) => (
+          <m.li
+            key={stage.when}
+            variants={RISE}
+            className={`rounded-2xl border p-5 ${
+              stage.status === "now"
+                ? "border-emerald-500/40 bg-emerald-500/5"
+                : "border-dashed border-neutral-700 bg-neutral-900/60"
+            }`}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-lg font-bold tracking-tight">{stage.when}</h3>
+              <StatusBadge status={stage.status} />
+            </div>
+            <ul className="flex flex-col gap-2 text-sm text-neutral-300">
+              {stage.items.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <Icon
+                    name={stage.status === "now" ? "check" : "clock"}
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${stage.status === "now" ? "text-emerald-400" : "text-neutral-500"}`}
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </m.li>
+        ))}
+      </m.ol>
+    </section>
+  );
+}
+
+/** The closing call to action: start with what exists, get the AI as it lands. */
+export function StartBand() {
+  return (
+    <section aria-label="Get started" className={`${SECTION} !pt-0`}>
+      <Reveal className="relative overflow-hidden rounded-3xl border border-neutral-800 bg-linear-to-br from-sky-500/15 via-indigo-500/10 to-violet-500/15 px-6 py-12 text-center lg:py-16">
+        <h2 className="mx-auto max-w-2xl text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+          Start editing free today
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-neutral-400">
+          The whole editor is free during the beta, and the AI features arrive in the same projects
+          as they land.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/register"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-sky-600 px-6 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-sky-500"
+          >
+            Get started free <Icon name="arrowRight" />
+          </Link>
+          <a
+            href="#vision"
+            className="inline-flex h-11 items-center rounded-xl border border-neutral-700 bg-neutral-900 px-6 text-sm font-semibold text-neutral-100 transition hover:bg-neutral-800"
+          >
+            See the vision
+          </a>
         </div>
-        <ul className="grid gap-6 md:grid-cols-3">
-          {COMING.map((c) => (
-            <li key={c.title}>
-              <h3 className="flex items-center gap-2 font-semibold">
-                <Icon name="effect" className="h-4 w-4 text-neutral-500" /> {c.title}
-              </h3>
-              <p className="mt-1 text-sm text-neutral-400">{c.text}</p>
-            </li>
-          ))}
-        </ul>
       </Reveal>
     </section>
   );
